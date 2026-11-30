@@ -1,0 +1,13 @@
+HELP.md
+target/
+.idea/
+.vscode/
+*.iml
+*.log
+.env
+.env.*
+!.env.example
+*.class
+*.jar
+*.war
+!backend/.mvn/wrapper/*.jar
