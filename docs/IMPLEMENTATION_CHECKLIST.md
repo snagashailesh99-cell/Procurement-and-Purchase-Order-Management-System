@@ -1,16 +1,13 @@
 # Implementation checklist
 
-- [x] Inspect repository, runtime, baseline entities and SQL.
-- [x] Fetch origin/main and create backend-transactions from the same commit; preserve working changes.
-- [x] Audit baseline and record missing foundations.
-- [x] Update Java target and add Maven bootstrap wrapper scripts.
-- [x] Align five entities and schema to the provided requirements.
-- [x] Add all five repositories, API DTO validation, service logic, controllers, error handling, and CORS.
-- [x] Add supplier/product/requisition/quotation/order/dashboard endpoints.
-- [x] Add coherent sample records, API/DB/workflow/handover docs, and Postman collection.
-- [x] Add request validation and H2-backed end-to-end API tests.
-- [x] Validate Postman collection JSON and run `git diff --check`.
-- [x] Run JDK 21 Maven test suite (3 tests passed, 0 failures/errors).
-- [x] Verify live MySQL APIs, persistence, validation, CORS and dashboard by HTTP.
-- [ ] Capture requested screenshots.
-- [ ] Review implementation with instructor/team, then request approval before commit/push.
+- [x] Audit the existing branch, Java/Maven setup, application configuration, five entities and repositories, endpoints, tests, and documentation.
+- [x] Preserve the existing schema, seed data, URLs, JSON field names, and status values.
+- [x] Complete phone validation, typed entity responses, consistent errors, and list sorting.
+- [x] Complete supplier quotation lookup, rejection, delivery lists, and the open requisition dashboard count.
+- [x] Recover Maven cleanup and run clean verify on JDK 21.
+- [x] Execute the validation and workflow Postman folders with Newman against H2 and MySQL 8.0.46.
+- [x] Verify schema creation, seed data, foreign keys, and workflow persistence on an isolated MySQL instance.
+- [x] Update database verification SQL, handover documents, API contract, and screenshot checklist.
+- [x] Verify the existing development database after authenticated startup on port 8080 using read-only API checks.
+- [ ] Capture screenshots for submission.
+- [x] Obtain approval to commit and push the verified backend-transactions branch.

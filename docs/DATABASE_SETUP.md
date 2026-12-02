@@ -1,12 +1,22 @@
 # MySQL setup
 
-1. Install MySQL Server 8 and optionally MySQL Workbench from the official MySQL downloads page. Start the MySQL service and connect to the local instance in Workbench.
-2. Open `database/schema.sql` and execute it. It creates `procurement_db` and five InnoDB tables with keys, checks, indexes, and status enums.
-3. Execute `database/sample-data.sql`, then `database/verification.sql` to inspect records and joins.
-4. Create a local least-privilege database user in Workbench or use a local development account. Do not commit credentials.
-5. In the terminal that will run Spring Boot, set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. Defaults are in `backend/src/main/resources/application.properties`; password defaults empty.
-6. Start the app. Hibernate validates, but does not create, tables (`ddl-auto=validate`).
+1. Install MySQL Server 8 and MySQL Workbench. Start the service and connect to the server in Workbench.
+2. For a fresh local database, execute database/schema.sql, then database/sample-data.sql if you want example records. For an existing compatible procurement_db, use the existing rows.
+3. Execute database/verification.sql to inspect engines, table definitions, foreign keys, counts, sample joins, and workflow integrity. The final two queries should return zero rows.
+4. Use a local development database user with the privileges needed for the API. Set credentials in the PowerShell terminal that launches Spring Boot.
 
-The schema script is idempotent for a fresh/compatible schema but does not ALTER the previous Member 4 table definitions. For an existing database, take a backup and prepare a reviewed migration that preserves records before running the updated application.
+```powershell
+$env:DB_URL = 'jdbc:mysql://localhost:3306/procurement_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC'
+$env:DB_USERNAME = Read-Host 'MySQL username'
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'MySQL password' -AsSecureString)).Password
+Set-Location backend
+.\mvnw.cmd spring-boot:run
+```
 
-Common issues: `Communications link failure` means MySQL is stopped or host/port is wrong; `Access denied` means the DB user/password or grants are wrong; `Table ... doesn't exist` means schema.sql was not executed; Hibernate validation errors usually mean an older schema is still present. Check `SELECT VERSION();` and the five table definitions in Workbench.
+Hibernate validates the schema at startup. After stopping the API, close that terminal to clear the session credentials. The schema script is repeatable for a compatible schema. For an older table definition, back up the database and prepare a migration that preserves existing records before applying a schema change.
+
+Connect suppliers and requisitions through quotations. Each requisition references a product and has at most one purchase order, which records the accepted quotation and supplier. [ER diagram](ER_DIAGRAM.md)
+
+- A communications link failure usually indicates that the service is stopped or that the host or port is incorrect.
+- Access denied indicates that the database username, password or grants need checking.
+- A missing table or validation failure calls for inspecting the five table definitions in Workbench.

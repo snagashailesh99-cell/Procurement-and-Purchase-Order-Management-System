@@ -15,18 +15,21 @@ The project targets Java 21. The checked-in wrapper scripts bootstrap Maven 3.9.
 
 In MySQL Workbench, open and execute `database/schema.sql`, then `database/sample-data.sql`, then `database/verification.sql`. These scripts create the five domain tables and coherent example records. They use `CREATE TABLE IF NOT EXISTS`; they do not migrate an older incompatible schema. Back up an existing database and use a reviewed migration before applying this schema to data already in use.
 
-Configure credentials in PowerShell without putting passwords in the repository:
+Set credentials in the PowerShell terminal that will launch the API. The password prompt hides input and keeps the value in this terminal and its child processes.
 
 ```powershell
 $env:DB_URL = 'jdbc:mysql://localhost:3306/procurement_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC'
-$env:DB_USERNAME = 'your-local-user'
-$env:DB_PASSWORD = 'your-local-password'
+$env:DB_USERNAME = Read-Host 'MySQL username'
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'MySQL password' -AsSecureString)).Password
 ```
 
 ## Run
 
 ```powershell
 cd backend
+# Use the installed JDK directory if JAVA_HOME points elsewhere.
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21.0.13.1'
+.\mvnw.cmd -v
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -34,7 +37,7 @@ When Maven is installed directly, run `mvn spring-boot:run` from `backend/`. The
 
 ## Tests and API client
 
-Run `mvn clean test` from `backend/` (or `.\mvnw.cmd clean test` once the wrapper is complete). Import [the Postman collection](docs/postman/Procurement-Management-System.postman_collection.json), set its `baseUrl` variable to `http://localhost:8080`, and follow [the workflow guide](docs/WORKFLOW.md).
+Stop the backend before rebuilding, then run `.\mvnw.cmd clean verify` from `backend/`. The unit and HTTP integration tests use an isolated H2 database. Import [the Postman collection](docs/postman/Procurement-Management-System.postman_collection.json), set its `baseUrl` variable to `http://localhost:8080`, and run the **Complete procurement workflow** folder against a development database. See the [workflow guide](docs/WORKFLOW.md) for transitions and the [API contract](docs/API_CONTRACT.md) for routes and payloads.
 
 ## Frontend handoff
 

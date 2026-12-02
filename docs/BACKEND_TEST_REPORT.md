@@ -1,17 +1,17 @@
 # Backend test report
 
-| Check | Expected | Actual | Result |
-|---|---|---|---|
-| Runtime/build tools | JDK 21 and Maven build available | Java 21.0.13.1 used; Maven 3.10.0 was present in the local wrapper cache | Pass |
-| Maven wrapper bootstrap | Download Maven 3.9.11 and show version | `mvnw.cmd -v` could not connect to Maven Central | Blocked |
-| Maven test suite | Compile Java 21 and run tests | `test` with JDK 21.0.13.1: 3 tests, 0 failures/errors; includes isolated H2 HTTP workflow test | Pass |
-| Clean test attempt after server launch | Clean outputs and rerun expanded suite | `clean` could not remove `backend/target` while the user's live server was running; rerunning without clean passed | Blocked by live process lock |
-| MySQL availability | Verify local server | MySQL 8.0.46 installed; MySQL80 service running; TCP 3306 responds | Pass (availability only) |
-| MySQL schema and persistence | Validate five tables and persist API records | User confirmed Hibernate initialized with `ddl-auto=validate`; live create/read/update/delete and workflow requests persisted successfully | Pass |
-| Live Supplier/Product CRUD | Actual localhost requests | Create/get/update/delete for both returned expected responses; delete returned 204 | Pass |
-| Live transaction workflow | Actual localhost requests | Requisition submit/approve, quote create/compare/accept, PO generate and progress through RECEIVED all succeeded | Pass |
-| Live negative cases | Invalid/duplicate/reference restrictions | Duplicate supplier/SKU 409; invalid email/negative price 400; nonexistent product 404; invalid transition/protected deletes 409 | Pass |
-| Live CORS | OPTIONS preflight from Angular origin | `http://localhost:4200` returned in Access-Control-Allow-Origin | Pass |
-| Live dashboard | Read current database aggregates | Summary returned record counts/value consistent with loaded seed and QA data | Pass |
+## December 2, 2026 execution
 
-The Spring Boot application successfully started against MySQL per user confirmation, and the live HTTP checks above verified API behavior against that database. Test workflow records remain in MySQL to preserve referential integrity: `QA-WF-REQ-20261202192440`, `QA-WF-QT-20261202192440`, and `QA-WF-PO-20261202192440` (the PO is RECEIVED for 0.01). Their supplier and product were deactivated. Requisition/quotation/order rows cannot be deleted under implemented workflow restrictions. The expanded H2 test suite passed; rerun `clean test` after stopping the live backend if desired.
+| Check | Executed result |
+|---|---|
+| Windows build | JDK 21.0.13.1 and Maven Wrapper 3.9.11 ran clean verify successfully and produced the executable jar. Maven removed its target directory during clean. |
+| Unit tests | RequestValidationTest ran 2 tests, with 0 failures, errors, or skips. |
+| HTTP integration | ProcurementWorkflowApiTest ran 1 integration test against isolated H2, with 0 failures, errors, or skips. It covers all five entity types, updates and read-back, eligible deletion, uniqueness, validation, numeric sorting, empty search, quotation rejection and acceptance, order transitions, delivery boundary, dashboard, and CORS. |
+| Postman collection on H2 | Newman loaded and ran the workflow and error folders. 18 HTTP requests, 22 assertions, 0 failures. |
+| MySQL 8.0.46, isolated | Executed schema.sql, sample-data.sql, and verification.sql. MySQL reported five base tables and five InnoDB tables. Spring Boot authenticated and passed schema validation. |
+| Postman collection on MySQL | Newman ran the same 18 HTTP requests and 22 assertions with 0 failures. Created all five types, completed the order through RECEIVED, checked the live dashboard, and confirmed the referenced supplier returned HTTP 409 on deletion. |
+| MySQL persistence | A separate SQL connection confirmed the received order, accepted quotation, matching supplier, requisition, and amount. It found zero requisitions with duplicate accepted quotations. The HTTP dashboard order total increased by one. |
+| Existing local MySQL 8.0.46 | The operator confirmed authenticated startup on port 8080 with Hikari and all five JPA repositories. All 23 read-only HTTP checks passed against the running backend. The dashboard matched the five collection totals (4 suppliers, 4 products, 3 requisitions, 2 quotations, and 2 orders). |
+| Local API smoke coverage | List/detail reads, SKU search, numeric sorting, empty search, supplier status filtering, supplier quotation lookup, quotation comparison, and both delivery lists passed. An existing received order matched its accepted quotation by supplier, requisition, and amount. The API returned structured 400 and 404 responses and accepted the Angular CORS preflight. |
+
+MySQL write tests used a separate temporary instance with generated credentials. The smoke test on the existing development instance used GET and OPTIONS only and preserved its schema and records. Newman verified that the collection loads and runs. Postman Desktop import and submission screenshots remain manual.
