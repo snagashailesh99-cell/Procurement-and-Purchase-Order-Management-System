@@ -1,0 +1,141 @@
+.pm-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.pm-sidebar {
+  width: var(--pm-sidebar-width);
+  background-color: var(--pm-sidebar-bg);
+  color: var(--pm-sidebar-text);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1045;
+  transition: transform 0.2s ease;
+}
+
+.pm-sidebar-brand {
+  height: var(--pm-topbar-height);
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pm-brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background-color: var(--pm-accent);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.pm-sidebar-nav {
+  flex: 1;
+  padding: 1rem 0.75rem;
+  overflow-y: auto;
+}
+
+.pm-nav-section {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  padding: 0.35rem 0.75rem;
+}
+
+.pm-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  color: var(--pm-sidebar-text);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.15rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pm-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.pm-nav-link.active {
+  background-color: var(--pm-accent);
+  color: #ffffff;
+}
+
+.pm-sidebar-footer {
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pm-main-wrapper {
+  flex: 1;
+  margin-left: var(--pm-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pm-topbar {
+  height: var(--pm-topbar-height);
+  background-color: var(--pm-surface);
+  border-bottom: 1px solid var(--pm-border);
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.pm-content {
+  flex: 1;
+  padding: 1.5rem;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.pm-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.5);
+  z-index: 1040;
+}
+
+@media (max-width: 991.98px) {
+  .pm-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .pm-sidebar.pm-sidebar-open {
+    transform: translateX(0);
+  }
+
+  .pm-main-wrapper {
+    margin-left: 0;
+  }
+
+  .pm-content {
+    padding: 1rem;
+  }
+
+  .pm-topbar {
+    padding: 0 1rem;
+  }
+}

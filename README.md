@@ -39,6 +39,29 @@ When Maven is installed directly, run `mvn spring-boot:run` from `backend/`. The
 
 Stop the backend before rebuilding, then run `.\mvnw.cmd clean verify` from `backend/`. The unit and HTTP integration tests use an isolated H2 database. Import [the Postman collection](docs/postman/Procurement-Management-System.postman_collection.json), set its `baseUrl` variable to `http://localhost:8080`, and run the **Complete procurement workflow** folder against a development database. See the [workflow guide](docs/WORKFLOW.md) for transitions and the [API contract](docs/API_CONTRACT.md) for routes and payloads.
 
+## Frontend setup (Angular 20)
+
+- **Requirements:** Node.js (v20+ / v22+ / v26+) and npm
+- **Port:** `4200` (dev proxy forwards `/api` requests to `http://localhost:8080`)
+
+```powershell
+cd frontend
+npm install
+npm start
+```
+
+Open `http://localhost:4200` in your browser while the Spring Boot backend is running on port `8080`.
+
+To run frontend production build and unit tests:
+
+```powershell
+cd frontend
+npm run build
+npm test
+```
+
+See [Frontend Guide](docs/FRONTEND_GUIDE.md) and [Member 1 Handover](docs/HANDOVER_MEMBER_1.md) for architecture, shared components, and Member 2 continuation instructions.
+
 ## Frontend handoff
 
 Angular clients should use JSON endpoints under `/api`; CORS permits `http://localhost:4200`. Read the API contract before wiring forms. Current workflow assumptions and verification gaps are listed in the [handover](docs/HANDOVER_MEMBER_3.md) and [test report](docs/BACKEND_TEST_REPORT.md).

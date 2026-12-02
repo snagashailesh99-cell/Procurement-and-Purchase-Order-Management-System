@@ -1,0 +1,104 @@
+<app-page-header
+  [title]="product()?.productName ?? 'Product Details'"
+  [subtitle]="product() ? 'SKU: ' + product()!.sku : 'Catalog item specification and pricing'"
+>
+  <a routerLink="/products" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+  @if (product(); as item) {
+    <a [routerLink]="['/products', item.id, 'edit']" class="btn btn-pm-primary btn-sm">
+      <i class="bi bi-pencil me-1"></i>Edit
+    </a>
+    <button
+      type="button"
+      class="btn btn-sm"
+      [class]="item.active ? 'btn-outline-warning' : 'btn-outline-success'"
+      (click)="confirmType.set('toggleActive')"
+    >
+      {{ item.active ? 'Mark Inactive' : 'Mark Active' }}
+    </button>
+    <button type="button" class="btn btn-outline-danger btn-sm" (click)="confirmType.set('delete')">
+      <i class="bi bi-trash me-1"></i>Delete
+    </button>
+  }
+</app-page-header>
+
+<app-error-banner
+  title="Failed to load product"
+  [message]="errorMessage()"
+  [showRetry]="true"
+  (retry)="loadProduct()"
+></app-error-banner>
+
+@if (loading()) {
+  <div class="pm-card">
+    <app-loading-spinner message="Loading product details..."></app-loading-spinner>
+  </div>
+} @else if (product(); as item) {
+  <div class="pm-card">
+    <div class="pm-card-header">
+      <span class="fw-semibold">Product Specification</span>
+      <app-status-badge [status]="item.active ? 'ACTIVE' : 'INACTIVE'"></app-status-badge>
+    </div>
+    <div class="pm-card-body">
+      <div class="row g-4">
+        <div class="col-12 col-md-4">
+          <div class="pm-detail-label">Product ID</div>
+          <div class="pm-detail-value pm-num">#{{ item.id }}</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="pm-detail-label">SKU</div>
+          <div class="pm-detail-value pm-num fw-medium">{{ item.sku }}</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="pm-detail-label">Product Name</div>
+          <div class="pm-detail-value fw-medium">{{ item.productName }}</div>
+        </div>
+
+        <div class="col-12 col-md-4">
+          <div class="pm-detail-label">Unit of Measure</div>
+          <div class="pm-detail-value">{{ item.unit }}</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="pm-detail-label">Standard Price</div>
+          <div class="pm-detail-value pm-num fw-semibold">
+            {{ item.standardPrice | currency:'INR':'symbol':'1.2-2' }}
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="pm-detail-label">Catalog Status</div>
+          <div class="pm-detail-value">{{ item.active ? 'Active' : 'Inactive' }}</div>
+        </div>
+
+        <div class="col-12">
+          <div class="pm-detail-label">Description</div>
+          <div class="pm-detail-value">{{ item.description || 'No description provided.' }}</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <div class="pm-detail-label">Created At</div>
+          <div class="pm-detail-value text-secondary">
+            {{ item.createdAt ? (item.createdAt | date:'medium') : 'Not recorded' }}
+          </div>
+        </div>
+        <div class="col-12 col-md-6">
+          <div class="pm-detail-label">Updated At</div>
+          <div class="pm-detail-value text-secondary">
+            {{ item.updatedAt ? (item.updatedAt | date:'medium') : 'Not recorded' }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog
+  [open]="confirmType() !== null"
+  [title]="confirmTitle()"
+  [message]="confirmMessage()"
+  [confirmLabel]="confirmType() === 'delete' ? 'Delete' : 'Confirm'"
+  [confirmVariant]="confirmType() === 'delete' ? 'danger' : 'primary'"
+  [busy]="actionBusy()"
+  (confirmed)="executeConfirmed()"
+  (cancelled)="confirmType.set(null)"
+></app-confirm-dialog>

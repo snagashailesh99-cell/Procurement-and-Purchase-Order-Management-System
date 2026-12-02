@@ -1,0 +1,135 @@
+<app-page-header
+  [title]="isEditMode() ? 'Edit Supplier' : 'New Supplier'"
+  [subtitle]="isEditMode() ? 'Update vendor contact and address details' : 'Register a new supplier in the procurement directory'"
+>
+  <a routerLink="/suppliers" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Suppliers
+  </a>
+</app-page-header>
+
+<app-error-banner title="Could not save supplier" [message]="errorMessage()"></app-error-banner>
+
+<div class="pm-card">
+  @if (loading()) {
+    <app-loading-spinner message="Loading supplier details..."></app-loading-spinner>
+  } @else {
+    <form class="pm-card-body" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label for="supplierCode" class="form-label pm-form-label pm-required">Supplier Code</label>
+          <input
+            id="supplierCode"
+            type="text"
+            class="form-control"
+            formControlName="supplierCode"
+            placeholder="e.g. SUP-100"
+            [class.is-invalid]="fieldError('supplierCode', 'Supplier code')"
+          />
+          @if (fieldError('supplierCode', 'Supplier code'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-8">
+          <label for="companyName" class="form-label pm-form-label pm-required">Company Name</label>
+          <input
+            id="companyName"
+            type="text"
+            class="form-control"
+            formControlName="companyName"
+            placeholder="e.g. Acme Industrial Supplies"
+            [class.is-invalid]="fieldError('companyName', 'Company name')"
+          />
+          @if (fieldError('companyName', 'Company name'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="contactPerson" class="form-label pm-form-label pm-required">Contact Person</label>
+          <input
+            id="contactPerson"
+            type="text"
+            class="form-control"
+            formControlName="contactPerson"
+            placeholder="e.g. Ananya Rao"
+            [class.is-invalid]="fieldError('contactPerson', 'Contact person')"
+          />
+          @if (fieldError('contactPerson', 'Contact person'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="email" class="form-label pm-form-label pm-required">Email</label>
+          <input
+            id="email"
+            type="email"
+            class="form-control"
+            formControlName="email"
+            placeholder="sales@example.com"
+            [class.is-invalid]="fieldError('email', 'Email')"
+          />
+          @if (fieldError('email', 'Email'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="phone" class="form-label pm-form-label pm-required">Phone</label>
+          <input
+            id="phone"
+            type="text"
+            class="form-control"
+            formControlName="phone"
+            placeholder="+91-80-5550100"
+            [class.is-invalid]="fieldError('phone', 'Phone')"
+          />
+          @if (fieldError('phone', 'Phone'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-8">
+          <label for="address" class="form-label pm-form-label pm-required">Address</label>
+          <input
+            id="address"
+            type="text"
+            class="form-control"
+            formControlName="address"
+            placeholder="Street address, suite, or industrial park"
+            [class.is-invalid]="fieldError('address', 'Address')"
+          />
+          @if (fieldError('address', 'Address'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="city" class="form-label pm-form-label pm-required">City</label>
+          <input
+            id="city"
+            type="text"
+            class="form-control"
+            formControlName="city"
+            placeholder="e.g. Bengaluru"
+            [class.is-invalid]="fieldError('city', 'City')"
+          />
+          @if (fieldError('city', 'City'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+        <a routerLink="/suppliers" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-pm-primary" [disabled]="saving()">
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+          }
+          {{ isEditMode() ? 'Save Changes' : 'Create Supplier' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>
