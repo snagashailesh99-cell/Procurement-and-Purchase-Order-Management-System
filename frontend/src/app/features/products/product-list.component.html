@@ -1,0 +1,180 @@
+<app-page-header
+  title="Products"
+  subtitle="Manage catalog items, units of measure, standard pricing, and availability"
+>
+  <a routerLink="/products/new" class="btn btn-pm-primary btn-sm d-inline-flex align-items-center gap-1">
+    <i class="bi bi-plus-lg"></i> Add Product
+  </a>
+</app-page-header>
+
+<!-- Filter & Search Bar -->
+<div class="pm-card mb-4">
+  <div class="pm-card-body py-3">
+    <form class="row g-2 align-items-end" (ngSubmit)="applyFilters()">
+      <div class="col-12 col-md-5">
+        <label for="product-search" class="form-label pm-form-label">Search</label>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+          <input
+            id="product-search"
+            type="text"
+            class="form-control"
+            name="searchQuery"
+            placeholder="SKU, product name, description, or unit..."
+            [(ngModel)]="searchQuery"
+          />
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <label for="product-status-filter" class="form-label pm-form-label">Status</label>
+        <select
+          id="product-status-filter"
+          class="form-select form-select-sm"
+          name="statusFilter"
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="applyFilters()"
+        >
+          <option value="">All Statuses</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-pm-primary btn-sm">Apply</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilters()">
+          Reset
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<app-error-banner
+  title="Failed to load products"
+  [message]="errorMessage()"
+  [showRetry]="true"
+  (retry)="loadProducts()"
+></app-error-banner>
+
+<div class="pm-card">
+  @if (loading()) {
+    <app-loading-spinner message="Loading products..."></app-loading-spinner>
+  } @else if (products().length === 0) {
+    <app-empty-state
+      icon="bi-box-seam"
+      title="No products found"
+      message="No products match your search or filter. Add a new product to the catalog."
+    >
+      <a routerLink="/products/new" class="btn btn-pm-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Add Product
+      </a>
+    </app-empty-state>
+  } @else {
+    <div class="pm-table-wrapper">
+      <table class="pm-table">
+        <thead>
+          <tr>
+            <th>
+              <button type="button" class="pm-sort-btn" (click)="toggleSort('sku')">
+                SKU <i class="bi" [class]="sortIcon('sku')"></i>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="pm-sort-btn" (click)="toggleSort('productName')">
+                Product Name <i class="bi" [class]="sortIcon('productName')"></i>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="pm-sort-btn" (click)="toggleSort('unit')">
+                Unit <i class="bi" [class]="sortIcon('unit')"></i>
+              </button>
+            </th>
+            <th class="text-end">
+              <button type="button" class="pm-sort-btn" (click)="toggleSort('standardPrice')">
+                Standard Price <i class="bi" [class]="sortIcon('standardPrice')"></i>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="pm-sort-btn" (click)="toggleSort('active')">
+                Status <i class="bi" [class]="sortIcon('active')"></i>
+              </button>
+            </th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of products(); track product.id) {
+            <tr>
+              <td class="fw-medium pm-num">{{ product.sku }}</td>
+              <td>
+                <a [routerLink]="['/products', product.id]" class="fw-medium text-decoration-none text-dark">
+                  {{ product.productName }}
+                </a>
+                @if (product.description) {
+                  <div class="small text-secondary text-truncate" style="max-width: 340px;">
+                    {{ product.description }}
+                  </div>
+                }
+              </td>
+              <td>{{ product.unit }}</td>
+              <td class="text-end pm-num fw-medium">
+                {{ product.standardPrice | currency:'INR':'symbol':'1.2-2' }}
+              </td>
+              <td>
+                <app-status-badge [status]="product.active ? 'ACTIVE' : 'INACTIVE'"></app-status-badge>
+              </td>
+              <td class="text-end text-nowrap">
+                <div class="btn-group btn-group-sm" role="group" [attr.aria-label]="'Actions for ' + product.productName">
+                  <a
+                    [routerLink]="['/products', product.id]"
+                    class="btn btn-outline-secondary"
+                    title="View details"
+                  >
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <a
+                    [routerLink]="['/products', product.id, 'edit']"
+                    class="btn btn-outline-secondary"
+                    title="Edit product"
+                  >
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn"
+                    [class]="product.active ? 'btn-outline-warning' : 'btn-outline-success'"
+                    [title]="product.active ? 'Mark inactive' : 'Mark active'"
+                    (click)="requestToggleActive(product)"
+                  >
+                    <i class="bi" [class]="product.active ? 'bi-pause-circle' : 'bi-check-circle'"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger"
+                    title="Delete product"
+                    (click)="requestDelete(product)"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<app-confirm-dialog
+  [open]="pendingAction() !== null"
+  [title]="confirmDialogTitle()"
+  [message]="confirmDialogMessage()"
+  [confirmLabel]="pendingAction()?.type === 'delete' ? 'Delete' : 'Confirm'"
+  [confirmVariant]="pendingAction()?.type === 'delete' ? 'danger' : 'primary'"
+  [busy]="actionBusy()"
+  (confirmed)="executeConfirmedAction()"
+  (cancelled)="cancelConfirm()"
+></app-confirm-dialog>

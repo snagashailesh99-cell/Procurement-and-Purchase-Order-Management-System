@@ -1,0 +1,344 @@
+<app-page-header
+  title="Procurement Dashboard"
+  subtitle="Live overview of suppliers, products, requisitions, quotations, and purchase orders"
+>
+  <button
+    type="button"
+    class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+    [disabled]="loading()"
+    (click)="loadDashboard()"
+  >
+    <i class="bi bi-arrow-clockwise"></i>
+    Refresh
+  </button>
+</app-page-header>
+
+<app-error-banner
+  title="Dashboard unavailable"
+  [message]="errorMessage()"
+  [showRetry]="true"
+  (retry)="loadDashboard()"
+></app-error-banner>
+
+@if (loading()) {
+  <div class="pm-card">
+    <app-loading-spinner message="Loading procurement metrics..."></app-loading-spinner>
+  </div>
+} @else if (summary(); as data) {
+  <!-- KPI Summary Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="pm-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="text-secondary small fw-medium">Suppliers</div>
+            <div class="h3 fw-bold mb-1 mt-1 pm-num">{{ data.suppliers.total }}</div>
+            <div class="small text-success">
+              <i class="bi bi-check-circle me-1"></i>{{ data.suppliers.active }} active
+            </div>
+          </div>
+          <div class="pm-kpi-icon bg-primary-subtle text-primary">
+            <i class="bi bi-building"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2 border-top">
+          <a routerLink="/suppliers" class="small text-decoration-none fw-medium">
+            Manage suppliers <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="pm-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="text-secondary small fw-medium">Products</div>
+            <div class="h3 fw-bold mb-1 mt-1 pm-num">{{ data.products.total }}</div>
+            <div class="small text-success">
+              <i class="bi bi-check-circle me-1"></i>{{ data.products.active }} active in catalog
+            </div>
+          </div>
+          <div class="pm-kpi-icon bg-info-subtle text-info">
+            <i class="bi bi-box-seam"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2 border-top">
+          <a routerLink="/products" class="small text-decoration-none fw-medium">
+            Manage products <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="pm-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="text-secondary small fw-medium">Requisitions</div>
+            <div class="h3 fw-bold mb-1 mt-1 pm-num">{{ data.requisitions.total }}</div>
+            <div class="small text-secondary pm-num">
+              {{ data.requisitions.open }} open &middot;
+              {{ data.requisitions.byStatus.SUBMITTED }} pending &middot;
+              {{ data.requisitions.byStatus.APPROVED }} approved
+            </div>
+          </div>
+          <div class="pm-kpi-icon bg-warning-subtle text-warning">
+            <i class="bi bi-file-earmark-text"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2 border-top">
+          <a routerLink="/requisitions" class="small text-decoration-none fw-medium">
+            View requisitions <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="pm-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="text-secondary small fw-medium">Purchase Orders</div>
+            <div class="h3 fw-bold mb-1 mt-1 pm-num">{{ data.purchaseOrders.total }}</div>
+            <div class="small text-secondary pm-num">
+              {{ data.purchaseOrders.open }} open &middot;
+              Value: {{ data.purchaseOrders.totalValue | currency:'INR':'symbol':'1.2-2' }}
+            </div>
+          </div>
+          <div class="pm-kpi-icon bg-success-subtle text-success">
+            <i class="bi bi-cart-check"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2 border-top">
+          <a routerLink="/purchase-orders" class="small text-decoration-none fw-medium">
+            View purchase orders <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secondary Metrics: Quotations & Delivery Tracking -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="pm-card p-3 h-100 d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-secondary small fw-medium">Quotations</div>
+          <div class="h4 fw-bold mb-0 mt-1 pm-num">{{ data.quotations.total }}</div>
+          <div class="small text-secondary mt-1 pm-num">
+            {{ data.quotations.awaitingReview }} awaiting review &middot;
+            {{ data.quotations.accepted }} accepted
+          </div>
+        </div>
+        <a routerLink="/quotations" class="btn btn-sm btn-outline-secondary">Details</a>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="pm-card p-3 h-100 d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-secondary small fw-medium">Upcoming Deliveries (30d)</div>
+          <div class="h4 fw-bold mb-0 mt-1 pm-num text-primary">
+            {{ data.purchaseOrders.upcomingDeliveries }}
+          </div>
+          <div class="small text-secondary mt-1">Open POs due within 30 days</div>
+        </div>
+        <span class="pm-kpi-icon bg-primary-subtle text-primary">
+          <i class="bi bi-truck"></i>
+        </span>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="pm-card p-3 h-100 d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-secondary small fw-medium">Delayed Deliveries</div>
+          <div
+            class="h4 fw-bold mb-0 mt-1 pm-num"
+            [class.text-danger]="data.purchaseOrders.delayedDeliveries > 0"
+          >
+            {{ data.purchaseOrders.delayedDeliveries }}
+          </div>
+          <div class="small text-secondary mt-1">Past expected delivery date</div>
+        </div>
+        <span
+          class="pm-kpi-icon"
+          [class]="data.purchaseOrders.delayedDeliveries > 0 ? 'bg-danger-subtle text-danger' : 'bg-light text-secondary'"
+        >
+          <i class="bi bi-clock-history"></i>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Breakdown Charts -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-lg-6">
+      <div class="pm-card h-100">
+        <div class="pm-card-header">
+          <h2 class="h6 fw-semibold mb-0">Requisition Status Breakdown</h2>
+          <span class="small text-secondary pm-num">Total: {{ data.requisitions.total }}</span>
+        </div>
+        <div class="pm-card-body">
+          @if (data.requisitions.total === 0) {
+            <app-empty-state
+              icon="bi-file-earmark-text"
+              title="No requisitions yet"
+              message="Requisition status counts will appear here once requisitions are created."
+            ></app-empty-state>
+          } @else {
+            <div class="d-flex flex-column gap-3">
+              @for (item of requisitionBars(); track item.status) {
+                <div>
+                  <div class="d-flex justify-content-between align-items-center small mb-1">
+                    <span class="fw-medium">{{ item.label }}</span>
+                    <span class="text-secondary pm-num">{{ item.count }} ({{ item.percent }}%)</span>
+                  </div>
+                  <div class="progress" style="height: 8px;">
+                    <div
+                      class="progress-bar"
+                      [class]="item.colorClass"
+                      role="progressbar"
+                      [style.width.%]="item.percent"
+                      [attr.aria-valuenow]="item.percent"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="pm-card h-100">
+        <div class="pm-card-header">
+          <h2 class="h6 fw-semibold mb-0">Purchase Order Status Breakdown</h2>
+          <span class="small text-secondary pm-num">Total: {{ data.purchaseOrders.total }}</span>
+        </div>
+        <div class="pm-card-body">
+          @if (data.purchaseOrders.total === 0) {
+            <app-empty-state
+              icon="bi-cart-check"
+              title="No purchase orders yet"
+              message="Order status distribution will appear here once purchase orders are created."
+            ></app-empty-state>
+          } @else {
+            <div class="d-flex flex-column gap-3">
+              @for (item of orderBars(); track item.status) {
+                <div>
+                  <div class="d-flex justify-content-between align-items-center small mb-1">
+                    <span class="fw-medium">{{ item.label }}</span>
+                    <span class="text-secondary pm-num">{{ item.count }} ({{ item.percent }}%)</span>
+                  </div>
+                  <div class="progress" style="height: 8px;">
+                    <div
+                      class="progress-bar"
+                      [class]="item.colorClass"
+                      role="progressbar"
+                      [style.width.%]="item.percent"
+                      [attr.aria-valuenow]="item.percent"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity Tables -->
+  <div class="row g-3">
+    <div class="col-12 col-xl-6">
+      <div class="pm-card h-100">
+        <div class="pm-card-header">
+          <h2 class="h6 fw-semibold mb-0">Recent Requisitions</h2>
+          <a routerLink="/requisitions" class="small text-decoration-none">View all</a>
+        </div>
+        @if (data.requisitions.recent.length === 0) {
+          <app-empty-state
+            icon="bi-file-earmark-text"
+            title="No recent requisitions"
+            message="Recent purchase requisitions will be listed here."
+          ></app-empty-state>
+        } @else {
+          <div class="pm-table-wrapper">
+            <table class="pm-table">
+              <thead>
+                <tr>
+                  <th>Request #</th>
+                  <th>Product</th>
+                  <th>Department</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (req of data.requisitions.recent; track req.id) {
+                  <tr>
+                    <td class="fw-medium">{{ req.requestNumber }}</td>
+                    <td>{{ req.productName }}</td>
+                    <td>{{ req.department }}</td>
+                    <td class="pm-num text-secondary">{{ req.requestDate | date:'yyyy-MM-dd' }}</td>
+                    <td><app-status-badge [status]="req.status"></app-status-badge></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+      <div class="pm-card h-100">
+        <div class="pm-card-header">
+          <h2 class="h6 fw-semibold mb-0">Recent Purchase Orders</h2>
+          <a routerLink="/purchase-orders" class="small text-decoration-none">View all</a>
+        </div>
+        @if (data.purchaseOrders.recent.length === 0) {
+          <app-empty-state
+            icon="bi-cart-check"
+            title="No recent purchase orders"
+            message="Recent purchase orders will be listed here."
+          ></app-empty-state>
+        } @else {
+          <div class="pm-table-wrapper">
+            <table class="pm-table">
+              <thead>
+                <tr>
+                  <th>PO #</th>
+                  <th>Order Date</th>
+                  <th>Expected</th>
+                  <th class="text-end">Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (po of data.purchaseOrders.recent; track po.id) {
+                  <tr>
+                    <td class="fw-medium">{{ po.poNumber }}</td>
+                    <td class="pm-num text-secondary">{{ po.orderDate | date:'yyyy-MM-dd' }}</td>
+                    <td class="pm-num text-secondary">{{ po.expectedDeliveryDate | date:'yyyy-MM-dd' }}</td>
+                    <td class="text-end pm-num fw-medium">
+                      {{ po.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+                    </td>
+                    <td><app-status-badge [status]="po.status"></app-status-badge></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,177 @@
+<app-page-header
+  title="Suppliers"
+  subtitle="Manage vendor directory, contact details, and active procurement status"
+>
+  <a routerLink="/suppliers/new" class="btn btn-pm-primary btn-sm d-inline-flex align-items-center gap-1">
+    <i class="bi bi-plus-lg"></i> Add Supplier
+  </a>
+</app-page-header>
+
+<!-- Filter & Search Bar -->
+<div class="pm-card mb-4">
+  <div class="pm-card-body py-3">
+    <form class="row g-2 align-items-end" (ngSubmit)="applyFilters()">
+      <div class="col-12 col-md-5">
+        <label for="supplier-search" class="form-label pm-form-label">Search</label>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+          <input
+            id="supplier-search"
+            type="text"
+            class="form-control"
+            name="searchQuery"
+            placeholder="Code, company, contact, email, or city..."
+            [(ngModel)]="searchQuery"
+          />
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <label for="supplier-status-filter" class="form-label pm-form-label">Status</label>
+        <select
+          id="supplier-status-filter"
+          class="form-select form-select-sm"
+          name="statusFilter"
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="applyFilters()"
+        >
+          <option value="">All Statuses</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-pm-primary btn-sm">Apply</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilters()">
+          Reset
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<app-error-banner
+  title="Failed to load suppliers"
+  [message]="errorMessage()"
+  [showRetry]="true"
+  (retry)="loadSuppliers()"
+></app-error-banner>
+
+<div class="pm-card">
+  @if (loading()) {
+    <app-loading-spinner message="Loading suppliers..."></app-loading-spinner>
+  } @else if (suppliers().length === 0) {
+    <app-empty-state
+      icon="bi-building"
+      title="No suppliers found"
+      message="No suppliers match your search or filter. Add a new supplier to get started."
+    >
+      <a routerLink="/suppliers/new" class="btn btn-pm-primary btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Add Supplier
+      </a>
+    </app-empty-state>
+  } @else {
+    <div class="pm-table-wrapper">
+      <table class="pm-table">
+        <thead>
+          <tr>
+            <th>
+              <button type="button" class="pm-sort-btn" (click)="toggleSort('supplierCode')">
+                Code <i class="bi" [class]="sortIcon('supplierCode')"></i>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="pm-sort-btn" (click)="toggleSort('companyName')">
+                Company <i class="bi" [class]="sortIcon('companyName')"></i>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="pm-sort-btn" (click)="toggleSort('contactPerson')">
+                Contact <i class="bi" [class]="sortIcon('contactPerson')"></i>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="pm-sort-btn" (click)="toggleSort('email')">
+                Email <i class="bi" [class]="sortIcon('email')"></i>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="pm-sort-btn" (click)="toggleSort('city')">
+                City <i class="bi" [class]="sortIcon('city')"></i>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="pm-sort-btn" (click)="toggleSort('status')">
+                Status <i class="bi" [class]="sortIcon('status')"></i>
+              </button>
+            </th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (supplier of suppliers(); track supplier.id) {
+            <tr>
+              <td class="fw-medium pm-num">{{ supplier.supplierCode }}</td>
+              <td>
+                <a [routerLink]="['/suppliers', supplier.id]" class="fw-medium text-decoration-none text-dark">
+                  {{ supplier.companyName }}
+                </a>
+              </td>
+              <td>{{ supplier.contactPerson }}</td>
+              <td class="text-secondary">{{ supplier.email }}</td>
+              <td>{{ supplier.city }}</td>
+              <td><app-status-badge [status]="supplier.status"></app-status-badge></td>
+              <td class="text-end text-nowrap">
+                <div class="btn-group btn-group-sm" role="group" [attr.aria-label]="'Actions for ' + supplier.companyName">
+                  <a
+                    [routerLink]="['/suppliers', supplier.id]"
+                    class="btn btn-outline-secondary"
+                    title="View details"
+                  >
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <a
+                    [routerLink]="['/suppliers', supplier.id, 'edit']"
+                    class="btn btn-outline-secondary"
+                    title="Edit supplier"
+                  >
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button
+                    type="button"
+                    class="btn"
+                    [class]="supplier.status === 'ACTIVE' ? 'btn-outline-warning' : 'btn-outline-success'"
+                    [title]="supplier.status === 'ACTIVE' ? 'Deactivate supplier' : 'Activate supplier'"
+                    (click)="requestStatusToggle(supplier)"
+                  >
+                    <i class="bi" [class]="supplier.status === 'ACTIVE' ? 'bi-pause-circle' : 'bi-check-circle'"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger"
+                    title="Delete supplier"
+                    (click)="requestDelete(supplier)"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<app-confirm-dialog
+  [open]="pendingAction() !== null"
+  [title]="confirmDialogTitle()"
+  [message]="confirmDialogMessage()"
+  [confirmLabel]="pendingAction()?.type === 'delete' ? 'Delete' : 'Confirm'"
+  [confirmVariant]="pendingAction()?.type === 'delete' ? 'danger' : 'primary'"
+  [busy]="actionBusy()"
+  (confirmed)="executeConfirmedAction()"
+  (cancelled)="cancelConfirm()"
+></app-confirm-dialog>

@@ -1,0 +1,121 @@
+<app-page-header
+  [title]="isEditMode() ? 'Edit Product' : 'New Product'"
+  [subtitle]="isEditMode() ? 'Update catalog item details and standard pricing' : 'Add a new item to the procurement product catalog'"
+>
+  <a routerLink="/products" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Products
+  </a>
+</app-page-header>
+
+<app-error-banner title="Could not save product" [message]="errorMessage()"></app-error-banner>
+
+<div class="pm-card">
+  @if (loading()) {
+    <app-loading-spinner message="Loading product details..."></app-loading-spinner>
+  } @else {
+    <form class="pm-card-body" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <label for="sku" class="form-label pm-form-label pm-required">SKU</label>
+          <input
+            id="sku"
+            type="text"
+            class="form-control"
+            formControlName="sku"
+            placeholder="e.g. SKU-100"
+            [class.is-invalid]="fieldError('sku', 'SKU')"
+          />
+          @if (fieldError('sku', 'SKU'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-8">
+          <label for="productName" class="form-label pm-form-label pm-required">Product Name</label>
+          <input
+            id="productName"
+            type="text"
+            class="form-control"
+            formControlName="productName"
+            placeholder="e.g. A4 Printer Paper (80gsm)"
+            [class.is-invalid]="fieldError('productName', 'Product name')"
+          />
+          @if (fieldError('productName', 'Product name'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="unit" class="form-label pm-form-label pm-required">Unit of Measure</label>
+          <input
+            id="unit"
+            type="text"
+            class="form-control"
+            formControlName="unit"
+            placeholder="e.g. REAM, BOX, PCS"
+            [class.is-invalid]="fieldError('unit', 'Unit')"
+          />
+          @if (fieldError('unit', 'Unit'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-4">
+          <label for="standardPrice" class="form-label pm-form-label pm-required">Standard Price</label>
+          <input
+            id="standardPrice"
+            type="number"
+            step="0.01"
+            min="0"
+            class="form-control pm-num"
+            formControlName="standardPrice"
+            [class.is-invalid]="fieldError('standardPrice', 'Standard price')"
+          />
+          @if (fieldError('standardPrice', 'Standard price'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+
+        <div class="col-12 col-md-4 d-flex align-items-end">
+          <div class="form-check form-switch mb-2">
+            <input
+              id="active"
+              type="checkbox"
+              class="form-check-input"
+              role="switch"
+              formControlName="active"
+            />
+            <label for="active" class="form-check-label fw-medium">
+              Active in catalog (available for requisitions)
+            </label>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <label for="description" class="form-label pm-form-label">Description</label>
+          <textarea
+            id="description"
+            rows="3"
+            class="form-control"
+            formControlName="description"
+            placeholder="Optional specification, brand, or packaging notes"
+            [class.is-invalid]="fieldError('description', 'Description')"
+          ></textarea>
+          @if (fieldError('description', 'Description'); as err) {
+            <div class="invalid-feedback">{{ err }}</div>
+          }
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+        <a routerLink="/products" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-pm-primary" [disabled]="saving()">
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+          }
+          {{ isEditMode() ? 'Save Changes' : 'Create Product' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

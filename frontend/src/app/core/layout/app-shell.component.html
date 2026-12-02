@@ -1,0 +1,125 @@
+<div class="pm-layout">
+  @if (mobileNavOpen()) {
+    <div
+      class="pm-sidebar-backdrop d-lg-none"
+      (click)="closeMobileNav()"
+      aria-hidden="true"
+    ></div>
+  }
+
+  <aside
+    class="pm-sidebar"
+    [class.pm-sidebar-open]="mobileNavOpen()"
+    aria-label="Primary navigation"
+  >
+    <div class="pm-sidebar-brand">
+      <a routerLink="/dashboard" class="text-decoration-none d-flex align-items-center gap-2 text-white" (click)="closeMobileNav()">
+        <span class="pm-brand-icon">
+          <i class="bi bi-boxes"></i>
+        </span>
+        <div>
+          <div class="fw-semibold lh-sm" style="font-size: 0.95rem;">ProcureFlow</div>
+          <div class="text-secondary" style="font-size: 0.72rem;">PO Management</div>
+        </div>
+      </a>
+      <button
+        type="button"
+        class="btn btn-sm btn-link text-light d-lg-none ms-auto p-1"
+        aria-label="Close navigation menu"
+        (click)="closeMobileNav()"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <nav class="pm-sidebar-nav">
+      <div class="pm-nav-section">Overview</div>
+      @for (item of overviewNav; track item.route) {
+        <a
+          class="pm-nav-link"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          (click)="closeMobileNav()"
+        >
+          <i class="bi" [class]="item.icon"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+
+      <div class="pm-nav-section mt-3">Master Data</div>
+      @for (item of masterDataNav; track item.route) {
+        <a
+          class="pm-nav-link"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          (click)="closeMobileNav()"
+        >
+          <i class="bi" [class]="item.icon"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+
+      <div class="pm-nav-section mt-3">Procurement Workflow</div>
+      @for (item of transactionNav; track item.route) {
+        <a
+          class="pm-nav-link"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          (click)="closeMobileNav()"
+        >
+          <i class="bi" [class]="item.icon"></i>
+          <span>{{ item.label }}</span>
+          @if (item.badge) {
+            <span class="ms-auto badge rounded-pill text-bg-secondary" style="font-size: 0.65rem;">
+              {{ item.badge }}
+            </span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="pm-sidebar-footer">
+      <div class="small text-secondary">Backend API</div>
+      <div class="small text-light text-truncate">localhost:8080/api</div>
+    </div>
+  </aside>
+
+  <div class="pm-main-wrapper">
+    <header class="pm-topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm d-lg-none"
+          aria-label="Open navigation menu"
+          (click)="toggleMobileNav()"
+        >
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-semibold text-dark d-none d-sm-inline">
+            Procurement &amp; Purchase Order Management
+          </span>
+          <span class="fw-semibold text-dark d-sm-none">ProcureFlow</span>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <a routerLink="/suppliers/new" class="btn btn-outline-secondary btn-sm d-none d-md-inline-flex align-items-center gap-1">
+          <i class="bi bi-plus-lg"></i> Supplier
+        </a>
+        <a routerLink="/products/new" class="btn btn-pm-primary btn-sm d-none d-md-inline-flex align-items-center gap-1">
+          <i class="bi bi-plus-lg"></i> Product
+        </a>
+      </div>
+    </header>
+
+    <main class="pm-content">
+      <div class="container-fluid px-0">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+</div>
+
+<app-toast-container></app-toast-container>
