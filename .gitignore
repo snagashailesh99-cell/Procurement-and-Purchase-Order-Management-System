@@ -11,3 +11,5 @@ target/
 *.jar
 *.war
 !backend/.mvn/wrapper/*.jar
+backend/.mvn/wrapper/dists/
+backend/.maven-repo/
