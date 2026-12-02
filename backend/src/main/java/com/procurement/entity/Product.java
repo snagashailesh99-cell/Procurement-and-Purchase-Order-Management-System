@@ -4,55 +4,23 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-@Entity
-@Table(name = "products")
+@Entity @Table(name="products")
 public class Product {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "product_id")
-    private Long id;
-
-    @Column(name = "product_code", nullable = false, unique = true, length = 50)
-    private String code;
-
-    @Column(name = "product_name", nullable = false, length = 150)
-    private String name;
-
-    @Column(length = 1000)
-    private String description;
-
-    @Column(nullable = false, length = 30)
-    private String unit;
-
-    @Column(name = "unit_price", nullable = false, precision = 15, scale = 2)
-    private BigDecimal unitPrice;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private Status status = Status.ACTIVE;
-
-    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
-    private Instant createdAt;
-
-    @Column(name = "updated_at", nullable = false, insertable = false, updatable = false)
-    private Instant updatedAt;
-
-    public enum Status { ACTIVE, INACTIVE }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getCode() { return code; }
-    public void setCode(String code) { this.code = code; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public String getUnit() { return unit; }
-    public void setUnit(String unit) { this.unit = unit; }
-    public BigDecimal getUnitPrice() { return unitPrice; }
-    public void setUnitPrice(BigDecimal unitPrice) { this.unitPrice = unitPrice; }
-    public Status getStatus() { return status; }
-    public void setStatus(Status status) { this.status = status; }
-    public Instant getCreatedAt() { return createdAt; }
-    public Instant getUpdatedAt() { return updatedAt; }
+    @Id @GeneratedValue(strategy=GenerationType.IDENTITY) @Column(name="product_id") private Long id;
+    @Column(nullable=false, unique=true, length=50) private String sku;
+    @Column(name="product_name", nullable=false, length=150) private String productName;
+    @Column(length=1000) private String description;
+    @Column(nullable=false, length=30) private String unit;
+    @Column(name="standard_price", nullable=false, precision=15, scale=2) private BigDecimal standardPrice;
+    @Column(nullable=false) private boolean active=true;
+    @Column(name="created_at", insertable=false, updatable=false) private Instant createdAt;
+    @Column(name="updated_at", insertable=false, updatable=false) private Instant updatedAt;
+    public Long getId(){return id;} public void setId(Long v){id=v;}
+    public String getSku(){return sku;} public void setSku(String v){sku=v;}
+    public String getProductName(){return productName;} public void setProductName(String v){productName=v;}
+    public String getDescription(){return description;} public void setDescription(String v){description=v;}
+    public String getUnit(){return unit;} public void setUnit(String v){unit=v;}
+    public BigDecimal getStandardPrice(){return standardPrice;} public void setStandardPrice(BigDecimal v){standardPrice=v;}
+    public boolean isActive(){return active;} public void setActive(boolean v){active=v;}
+    public Instant getCreatedAt(){return createdAt;} public Instant getUpdatedAt(){return updatedAt;}
 }
