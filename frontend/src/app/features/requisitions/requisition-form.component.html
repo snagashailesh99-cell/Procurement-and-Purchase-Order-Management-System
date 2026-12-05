@@ -1,0 +1,21 @@
+<app-page-header [title]="requisitionId() ? 'Edit Requisition' : 'New Requisition'" subtitle="Capture one active product and its procurement estimate">
+  <a routerLink="/requisitions" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</app-page-header>
+<div class="pm-card"><div class="pm-card-body">
+  <app-error-banner title="Unable to save requisition" [message]="errorMessage()" [showRetry]="false"></app-error-banner>
+  @if (loading()) { <app-loading-spinner message="Loading requisition..."></app-loading-spinner>
+  } @else { <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="pm-form-label" for="requestNumber">Request Number <span class="pm-required">*</span></label><input id="requestNumber" class="form-control" formControlName="requestNumber"><div class="invalid-feedback d-block">{{ fieldError('requestNumber','Request number') }}</div></div>
+      <div class="col-md-3"><label class="pm-form-label" for="requestDate">Request Date <span class="pm-required">*</span></label><input id="requestDate" type="date" class="form-control" formControlName="requestDate"><div class="invalid-feedback d-block">{{ fieldError('requestDate','Request date') }}</div></div>
+      <div class="col-md-3"><label class="pm-form-label" for="requiredDate">Required Date <span class="pm-required">*</span></label><input id="requiredDate" type="date" class="form-control" formControlName="requiredDate"><div class="invalid-feedback d-block">{{ fieldError('requiredDate','Required date') }}</div></div>
+      <div class="col-md-6"><label class="pm-form-label" for="department">Department <span class="pm-required">*</span></label><input id="department" class="form-control" formControlName="department"><div class="invalid-feedback d-block">{{ fieldError('department','Department') }}</div></div>
+      <div class="col-md-6"><label class="pm-form-label" for="requestedBy">Requested By <span class="pm-required">*</span></label><input id="requestedBy" class="form-control" formControlName="requestedBy"><div class="invalid-feedback d-block">{{ fieldError('requestedBy','Requested by') }}</div></div>
+      <div class="col-md-6"><label class="pm-form-label" for="productId">Product <span class="pm-required">*</span></label><select id="productId" class="form-select" formControlName="productId"><option [ngValue]="0">Select active product</option>@for (product of products(); track product.id){<option [ngValue]="product.id">{{ product.sku }} — {{ product.productName }}</option>}</select><div class="invalid-feedback d-block">{{ fieldError('productId','Product') }}</div></div>
+      <div class="col-md-3"><label class="pm-form-label" for="quantity">Quantity <span class="pm-required">*</span></label><input id="quantity" type="number" min="1" class="form-control" formControlName="quantity"><div class="invalid-feedback d-block">{{ fieldError('quantity','Quantity') }}</div></div>
+      <div class="col-md-3"><label class="pm-form-label" for="estimatedPrice">Estimated Price <span class="pm-required">*</span></label><input id="estimatedPrice" type="number" min="0" step="0.01" class="form-control" formControlName="estimatedPrice"><div class="invalid-feedback d-block">{{ fieldError('estimatedPrice','Estimated price') }}</div></div>
+      <div class="col-12"><label class="pm-form-label" for="remarks">Remarks</label><textarea id="remarks" class="form-control" rows="3" formControlName="remarks"></textarea></div>
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4"><a routerLink="/requisitions" class="btn btn-outline-secondary">Cancel</a><button class="btn btn-pm-primary" type="submit" [disabled]="saving()">@if(saving()){<span class="spinner-border spinner-border-sm me-1"></span>}{{ requisitionId() ? 'Update Requisition' : 'Create Requisition' }}</button></div>
+  </form>}
+</div></div>

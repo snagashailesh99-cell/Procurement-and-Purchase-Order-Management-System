@@ -62,6 +62,21 @@ npm test
 
 See [Frontend Guide](docs/FRONTEND_GUIDE.md) and [Member 1 Handover](docs/HANDOVER_MEMBER_1.md) for architecture, shared components, and Member 2 continuation instructions.
 
+## Transaction frontend
+
+The transaction frontend is implemented in `frontend/src/app/features/requisitions`, `frontend/src/app/features/quotations`, and `frontend/src/app/features/purchase-orders`.
+
+- Requisitions: list/search/filter/sort, create, detail, draft editing, submit, approve, reject, cancel, and draft delete.
+- Quotations: list/search/filter/sort, create, detail, pending editing, comparison for approved requisitions, accept/reject decisions, and pending delete.
+- Purchase orders: list/search/filter/sort, generate from accepted quotations, detail, draft editing, and workflow status transitions.
+- All modules use Spring Boot REST APIs, shared loading/error/empty/status/confirmation components, backend field-error mapping, and the existing ProcureFlow layout.
+
+Transaction routes are:
+
+- `/requisitions`, `/requisitions/new`, `/requisitions/:id`, `/requisitions/:id/edit`
+- `/quotations`, `/quotations/new`, `/quotations/:id`, `/quotations/:id/edit`
+- `/purchase-orders`, `/purchase-orders/new`, `/purchase-orders/:id`, `/purchase-orders/:id/edit`
+
 ## Frontend handoff
 
 Angular clients should use JSON endpoints under `/api`; CORS permits `http://localhost:4200`. Read the API contract before wiring forms. Current workflow assumptions and verification gaps are listed in the [handover](docs/HANDOVER_MEMBER_3.md) and [test report](docs/BACKEND_TEST_REPORT.md).

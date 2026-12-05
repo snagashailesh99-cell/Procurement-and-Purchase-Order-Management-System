@@ -6,9 +6,15 @@ import { SupplierDetailComponent } from './features/suppliers/supplier-detail.co
 import { ProductListComponent } from './features/products/product-list.component';
 import { ProductFormComponent } from './features/products/product-form.component';
 import { ProductDetailComponent } from './features/products/product-detail.component';
-import { RequisitionsPlaceholderComponent } from './features/requisitions/requisitions-placeholder.component';
-import { QuotationsPlaceholderComponent } from './features/quotations/quotations-placeholder.component';
-import { PurchaseOrdersPlaceholderComponent } from './features/purchase-orders/purchase-orders-placeholder.component';
+import { RequisitionListComponent } from './features/requisitions/requisition-list.component';
+import { RequisitionFormComponent } from './features/requisitions/requisition-form.component';
+import { RequisitionDetailComponent } from './features/requisitions/requisition-detail.component';
+import { QuotationListComponent } from './features/quotations/quotation-list.component';
+import { QuotationFormComponent } from './features/quotations/quotation-form.component';
+import { QuotationDetailComponent } from './features/quotations/quotation-detail.component';
+import { PurchaseOrderListComponent } from './features/purchase-orders/purchase-order-list.component';
+import { PurchaseOrderFormComponent } from './features/purchase-orders/purchase-order-form.component';
+import { PurchaseOrderDetailComponent } from './features/purchase-orders/purchase-order-detail.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -33,18 +39,30 @@ export const routes: Routes = [
   },
   {
     path: 'requisitions',
-    component: RequisitionsPlaceholderComponent,
-    title: 'Requisitions | ProcureFlow',
+    children: [
+      { path: '', component: RequisitionListComponent, title: 'Requisitions | ProcureFlow' },
+      { path: 'new', component: RequisitionFormComponent, title: 'New Requisition | ProcureFlow' },
+      { path: ':id', component: RequisitionDetailComponent, title: 'Requisition Details | ProcureFlow' },
+      { path: ':id/edit', component: RequisitionFormComponent, title: 'Edit Requisition | ProcureFlow' },
+    ],
   },
   {
     path: 'quotations',
-    component: QuotationsPlaceholderComponent,
-    title: 'Quotations | ProcureFlow',
+    children: [
+      { path: '', component: QuotationListComponent, title: 'Quotations | ProcureFlow' },
+      { path: 'new', component: QuotationFormComponent, title: 'New Quotation | ProcureFlow' },
+      { path: ':id', component: QuotationDetailComponent, title: 'Quotation Details | ProcureFlow' },
+      { path: ':id/edit', component: QuotationFormComponent, title: 'Edit Quotation | ProcureFlow' },
+    ],
   },
   {
     path: 'purchase-orders',
-    component: PurchaseOrdersPlaceholderComponent,
-    title: 'Purchase Orders | ProcureFlow',
+    children: [
+      { path: '', component: PurchaseOrderListComponent, title: 'Purchase Orders | ProcureFlow' },
+      { path: 'new', component: PurchaseOrderFormComponent, title: 'New Purchase Order | ProcureFlow' },
+      { path: ':id', component: PurchaseOrderDetailComponent, title: 'Purchase Order Details | ProcureFlow' },
+      { path: ':id/edit', component: PurchaseOrderFormComponent, title: 'Edit Purchase Order | ProcureFlow' },
+    ],
   },
   { path: '**', redirectTo: 'dashboard' },
 ];

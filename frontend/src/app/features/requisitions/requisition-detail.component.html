@@ -1,0 +1,25 @@
+<app-page-header [title]="requisition()?.requestNumber ?? 'Requisition Details'" subtitle="Request, product, quantity, estimate, and approval workflow">
+  <a routerLink="/requisitions" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+</app-page-header>
+<app-error-banner title="Unable to load requisition" [message]="errorMessage()" [showRetry]="true" (retry)="load()"></app-error-banner>
+@if (loading()) { <app-loading-spinner message="Loading requisition..."></app-loading-spinner>
+} @else if (requisition(); as row) {
+  <div class="pm-card"><div class="pm-card-header d-flex align-items-center justify-content-between"><span class="fw-semibold">Requisition {{ row.requestNumber }}</span><app-status-badge [status]="row.status"></app-status-badge></div><div class="pm-card-body">
+    <div class="row g-4">
+      <div class="col-md-4"><div class="pm-detail-label">Department</div><div class="pm-detail-value">{{ row.department }}</div></div>
+      <div class="col-md-4"><div class="pm-detail-label">Requested By</div><div class="pm-detail-value">{{ row.requestedBy }}</div></div>
+      <div class="col-md-4"><div class="pm-detail-label">Product</div><div class="pm-detail-value">{{ row.productName }}</div></div>
+      <div class="col-md-3"><div class="pm-detail-label">Quantity</div><div class="pm-detail-value pm-num">{{ row.quantity }}</div></div>
+      <div class="col-md-3"><div class="pm-detail-label">Estimated Price</div><div class="pm-detail-value pm-num">{{ row.estimatedPrice | currency:'INR':'symbol':'1.2-2' }}</div></div>
+      <div class="col-md-3"><div class="pm-detail-label">Request Date</div><div class="pm-detail-value">{{ row.requestDate | date:'mediumDate' }}</div></div>
+      <div class="col-md-3"><div class="pm-detail-label">Required Date</div><div class="pm-detail-value">{{ row.requiredDate | date:'mediumDate' }}</div></div>
+      <div class="col-12"><div class="pm-detail-label">Remarks</div><div class="pm-detail-value">{{ row.remarks || 'No remarks' }}</div></div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      @if (canEdit(row)) { <a [routerLink]="['/requisitions', row.id, 'edit']" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Edit</a> }
+      @for (status of availableStatuses(row); track status) { <button type="button" class="btn btn-sm" [class]="status === 'APPROVED' ? 'btn-success' : status === 'REJECTED' || status === 'CANCELLED' ? 'btn-outline-danger' : 'btn-pm-primary'" (click)="requestStatus(status)">{{ status }}</button> }
+      @if (canDelete(row)) { <button type="button" class="btn btn-outline-danger btn-sm ms-auto" (click)="requestDelete()"><i class="bi bi-trash"></i> Delete</button> }
+    </div>
+  </div></div>
+}
+<app-confirm-dialog [open]="pendingStatus() !== null || confirmDelete()" [title]="confirmTitle()" [message]="confirmMessage()" [confirmLabel]="confirmDelete() ? 'Delete' : 'Confirm'" [confirmVariant]="confirmDelete() ? 'danger' : 'primary'" [busy]="actionBusy()" (confirmed)="executeConfirmed()" (cancelled)="cancelConfirm()"></app-confirm-dialog>

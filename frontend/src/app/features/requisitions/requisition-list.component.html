@@ -1,0 +1,44 @@
+<app-page-header title="Purchase Requisitions" subtitle="Create, review, approve, and track procurement requests">
+  <a routerLink="/requisitions/new" class="btn btn-pm-primary btn-sm"><i class="bi bi-plus-lg"></i> New Requisition</a>
+</app-page-header>
+
+<div class="pm-card mb-4"><div class="pm-card-body py-3">
+  <form class="row g-2 align-items-end" (ngSubmit)="applyFilters()">
+    <div class="col-12 col-md-5"><label class="form-label pm-form-label" for="req-search">Search</label>
+      <input id="req-search" class="form-control form-control-sm" [(ngModel)]="searchQuery" name="searchQuery" placeholder="Number, department, requester, or product">
+    </div>
+    <div class="col-12 col-md-3"><label class="form-label pm-form-label" for="req-status">Status</label>
+      <select id="req-status" class="form-select form-select-sm" [(ngModel)]="statusFilter" name="statusFilter" (ngModelChange)="applyFilters()">
+        <option value="">All Statuses</option><option>DRAFT</option><option>SUBMITTED</option><option>APPROVED</option><option>REJECTED</option><option>CANCELLED</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-4 d-flex gap-2"><button class="btn btn-pm-primary btn-sm" type="submit">Apply</button><button class="btn btn-outline-secondary btn-sm" type="button" (click)="resetFilters()">Reset</button></div>
+  </form>
+</div></div>
+<app-error-banner title="Failed to load requisitions" [message]="errorMessage()" [showRetry]="true" (retry)="load()"></app-error-banner>
+<div class="pm-card">
+  @if (loading()) { <app-loading-spinner message="Loading requisitions..."></app-loading-spinner>
+  } @else if (rows().length === 0) { <app-empty-state icon="bi-file-earmark-text" title="No requisitions found" message="No requisitions match the current filters.">
+    <a routerLink="/requisitions/new" class="btn btn-pm-primary btn-sm">Create Requisition</a>
+  </app-empty-state>
+  } @else { <div class="pm-table-wrapper"><table class="pm-table"><thead><tr>
+    <th><button class="pm-sort-btn" type="button" (click)="toggleSort('requestNumber')">Number <i class="bi" [class]="sortIcon('requestNumber')"></i></button></th>
+    <th><button class="pm-sort-btn" type="button" (click)="toggleSort('department')">Department <i class="bi" [class]="sortIcon('department')"></i></button></th>
+    <th>Product</th><th>Qty</th><th><button class="pm-sort-btn" type="button" (click)="toggleSort('requestDate')">Request Date <i class="bi" [class]="sortIcon('requestDate')"></i></button></th><th>Status</th><th class="text-end">Actions</th>
+  </tr></thead><tbody>
+    @for (row of rows(); track row.id) { <tr>
+      <td><a [routerLink]="['/requisitions', row.id]" class="fw-medium text-decoration-none text-dark">{{ row.requestNumber }}</a></td>
+      <td>{{ row.department }}<div class="small text-secondary">{{ row.requestedBy }}</div></td>
+      <td>{{ row.productName }}</td><td class="pm-num">{{ row.quantity }}</td><td>{{ row.requestDate }}</td>
+      <td><app-status-badge [status]="row.status"></app-status-badge></td>
+      <td class="text-end text-nowrap"><div class="btn-group btn-group-sm">
+        <a [routerLink]="['/requisitions', row.id]" class="btn btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+        @if (canEdit(row)) { <a [routerLink]="['/requisitions', row.id, 'edit']" class="btn btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+          <button class="btn btn-outline-success" type="button" title="Submit" (click)="requestStatus(row, 'SUBMITTED')"><i class="bi bi-send"></i></button>
+          <button class="btn btn-outline-danger" type="button" title="Delete" (click)="requestDelete(row)"><i class="bi bi-trash"></i></button>
+        } @else if (canCancel(row)) { <button class="btn btn-outline-danger" type="button" title="Cancel" (click)="requestStatus(row, 'CANCELLED')"><i class="bi bi-x-circle"></i></button> }
+      </div></td>
+    </tr>}
+  </tbody></table></div>}
+</div>
+<app-confirm-dialog [open]="pendingAction() !== null" [title]="confirmTitle()" [message]="confirmMessage()" [confirmLabel]="pendingAction()?.type === 'delete' ? 'Delete' : 'Confirm'" [confirmVariant]="pendingAction()?.type === 'delete' ? 'danger' : 'primary'" [busy]="actionBusy()" (confirmed)="executeConfirmed()" (cancelled)="cancelConfirm()"></app-confirm-dialog>
