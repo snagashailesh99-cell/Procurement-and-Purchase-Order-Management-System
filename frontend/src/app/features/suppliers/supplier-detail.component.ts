@@ -1,6 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { environment } from '../../../environments/environment';
 import { SupplierService } from '../../services/supplier.service';
 import { NotificationService } from '../../services/notification.service';
 import { Supplier, SupplierStatus } from '../../models/supplier.model';
@@ -30,12 +32,40 @@ export class SupplierDetailComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly supplierService = inject(SupplierService);
   private readonly notifications = inject(NotificationService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   readonly supplier = signal<Supplier | null>(null);
   readonly loading = signal(true);
   readonly errorMessage = signal<string | null>(null);
   readonly confirmType = signal<'delete' | 'status' | null>(null);
   readonly actionBusy = signal(false);
+
+  readonly mapQuery = computed<string>(() => {
+    const current = this.supplier();
+    if (!current) return '';
+    const address = (current.address ?? '').trim();
+    const city = (current.city ?? '').trim();
+    const parts: string[] = [];
+    if (address) {
+      parts.push(address);
+    }
+    if (city && city.toLowerCase() !== address.toLowerCase()) {
+      parts.push(city);
+    }
+    return parts.join(', ');
+  });
+
+  readonly googleMapsSearchUrl = computed<string | null>(() =>
+    this.buildGoogleMapsSearchUrl(this.mapQuery())
+  );
+
+  readonly hasGoogleMapsEmbedKey = computed<boolean>(
+    () => (environment.googleMapsEmbedApiKey ?? '').trim().length > 0
+  );
+
+  readonly googleMapsEmbedUrl = computed<SafeResourceUrl | null>(() =>
+    this.getSafeGoogleMapsEmbedUrl(this.mapQuery(), environment.googleMapsEmbedApiKey ?? '')
+  );
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -60,6 +90,21 @@ export class SupplierDetailComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  buildGoogleMapsSearchUrl(query: string): string | null {
+    const trimmed = query.trim();
+    if (!trimmed) return null;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trimmed)}`;
+  }
+
+  getSafeGoogleMapsEmbedUrl(query: string, apiKey: string): SafeResourceUrl | null {
+    const trimmedQuery = query.trim();
+    const trimmedKey = apiKey.trim();
+    if (!trimmedQuery || !trimmedKey) return null;
+    const url = `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(trimmedKey)}&q=${encodeURIComponent(trimmedQuery)}`;
+    if (!url.startsWith('https://www.google.com/maps/embed/v1/place?')) return null;
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
 
   confirmTitle(): string {

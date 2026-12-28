@@ -62,6 +62,14 @@ npm test
 
 See [Frontend Guide](docs/FRONTEND_GUIDE.md) and [Member 1 Handover](docs/HANDOVER_MEMBER_1.md) for architecture, shared components, and Member 2 continuation instructions.
 
+### Optional Google Maps embed configuration
+
+The Supplier Details page (`/suppliers/:id`) includes a **View on Google Maps** external link built from the supplier's `address` and `city`, plus an optional inline Google Maps Embed preview.
+
+- Set `googleMapsEmbedApiKey` in `frontend/src/environments/environment.development.ts` (development) or `frontend/src/environments/environment.ts` (production) to enable the embedded map iframe.
+- Both files default to `''`—do not commit a real API key to version control.
+- When `googleMapsEmbedApiKey` is empty (or no address/city is recorded), the page renders a clean fallback notice while keeping the **View on Google Maps** link working when location data is present.
+
 ## Transaction frontend
 
 The transaction frontend is implemented in `frontend/src/app/features/requisitions`, `frontend/src/app/features/quotations`, and `frontend/src/app/features/purchase-orders`.

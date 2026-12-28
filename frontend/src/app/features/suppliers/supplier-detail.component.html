@@ -70,11 +70,11 @@
 
         <div class="col-12 col-md-8">
           <div class="pm-detail-label">Address</div>
-          <div class="pm-detail-value">{{ item.address }}</div>
+          <div class="pm-detail-value">{{ item.address || 'Not provided' }}</div>
         </div>
         <div class="col-12 col-md-4">
           <div class="pm-detail-label">City</div>
-          <div class="pm-detail-value">{{ item.city }}</div>
+          <div class="pm-detail-value">{{ item.city || 'Not provided' }}</div>
         </div>
 
         <div class="col-12 col-md-6">
@@ -90,6 +90,76 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="pm-card mt-4">
+    <div class="pm-card-header">
+      <span class="fw-semibold"><i class="bi bi-geo-alt me-2"></i>Location &amp; Map</span>
+      @if (googleMapsSearchUrl(); as mapsUrl) {
+        <a
+          [href]="mapsUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-outline-primary btn-sm"
+        >
+          <i class="bi bi-box-arrow-up-right me-1"></i>View on Google Maps
+        </a>
+      }
+    </div>
+    <div class="pm-card-body">
+      @if (mapQuery(); as locationQuery) {
+        <p class="text-secondary small mb-3">
+          <i class="bi bi-pin-map me-1"></i>{{ locationQuery }}
+        </p>
+      }
+
+      @if (!mapQuery()) {
+        <div class="border rounded-3 bg-light p-4 text-center text-secondary">
+          <i class="bi bi-geo-alt fs-4 d-block mb-2"></i>
+          <div class="fw-medium text-body mb-1">Location unavailable</div>
+          <p class="small mb-0">
+            No address or city is recorded for this supplier. Edit the supplier profile to add location details.
+          </p>
+        </div>
+      } @else if (googleMapsEmbedUrl(); as embedUrl) {
+        <div class="border rounded-3 overflow-hidden" style="height: 340px;">
+          <iframe
+            [src]="embedUrl"
+            [title]="'Google Maps location for ' + item.companyName"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+            class="w-100 h-100 border-0"
+          ></iframe>
+        </div>
+      } @else {
+        <div
+          class="border rounded-3 bg-light p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3"
+        >
+          <div>
+            <div class="fw-medium text-body mb-1">
+              <i class="bi bi-map me-2"></i>Embedded map preview not configured
+            </div>
+            <p class="small text-secondary mb-0">
+              Set <code>googleMapsEmbedApiKey</code> in
+              <code>frontend/src/environments/environment.development.ts</code> (or
+              <code>environment.ts</code>) to enable the inline Google Maps Embed preview. You can still
+              open this address directly in Google Maps.
+            </p>
+          </div>
+          @if (googleMapsSearchUrl(); as mapsUrl) {
+            <a
+              [href]="mapsUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-pm-primary btn-sm text-nowrap"
+            >
+              <i class="bi bi-box-arrow-up-right me-1"></i>View on Google Maps
+            </a>
+          }
+        </div>
+      }
     </div>
   </div>
 }
